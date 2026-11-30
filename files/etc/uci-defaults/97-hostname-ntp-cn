@@ -1,0 +1,23 @@
+#!/bin/sh
+# XG-040G-MD 定制：
+# 1) 主机名强制为 XG-040G-MD（LuCI 概览页显示）
+# 2) NTP 候选服务器改为国内优先
+# 每次刷机/保留配置升级后都会执行，保证配置不漂移
+
+[ -s /etc/config/system ] || exit 0
+
+# --- 主机名 ---
+uci -q set system.@system[0].hostname='XG-040G-MD'
+
+# --- NTP 服务器 ---
+if [ -z "$(uci -q get system.ntp)" ]; then
+	uci -q set system.ntp=ntp
+fi
+uci -q delete system.ntp.server 2>/dev/null
+uci -q add_list system.ntp.server='ntp.ntsc.ac.cn'
+uci -q add_list system.ntp.server='ntp1.aliyun.com'
+uci -q add_list system.ntp.server='cn.pool.ntp.org'
+uci -q add_list system.ntp.server='time.cloudflare.com'
+
+uci -q commit system
+exit 0

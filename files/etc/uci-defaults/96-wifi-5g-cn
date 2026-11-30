@@ -1,0 +1,30 @@
+#!/bin/sh
+# USB 无线网卡默认值：国家码 CN（仅设国家码，不强制信道/频宽，
+# 兼容 8811CU / 8812AU / 8814AU / MT7921AU / MT7612U 等不同能力的网卡）
+
+COUNTRY='CN'
+
+log() { logger -t wifi-cn "$@"; }
+
+# uci-defaults 可能在 wifi config 之前执行 —— 没生成就先生成
+if [ ! -f /etc/config/wireless ]; then
+	command -v wifi >/dev/null 2>&1 && wifi config >/dev/null 2>&1
+fi
+[ -f /etc/config/wireless ] || { log "未找到 /etc/config/wireless，跳过"; exit 0; }
+
+changed=0
+for dev in $(uci -q show wireless | sed -n 's/^wireless\.\([A-Za-z0-9_-]*\)=wifi-device$/\1/p'); do
+	uci -q set wireless.$dev.country="$COUNTRY"
+	uci -q set wireless.$dev.country_ie='1'
+	log "$dev：country=$COUNTRY"
+	changed=1
+done
+
+if [ "$changed" = "1" ]; then
+	uci -q commit wireless
+	log "已提交 wireless 配置"
+else
+	log "未找到无线设备，未做任何修改"
+fi
+
+exit 0
