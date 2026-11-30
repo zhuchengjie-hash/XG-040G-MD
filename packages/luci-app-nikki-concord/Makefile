@@ -15,7 +15,9 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-nikki-concord
 PKG_VERSION:=0.1.0
-PKG_RELEASE:=r37
+# apk 包管理要求 release 后缀为纯数字（opkg 时代的 r37 写法会报
+# "package version is invalid"），此处与上游 r37 对应用纯数字 37
+PKG_RELEASE:=37
 PKG_MAINTAINER:=user-7392 <user-7392@users.noreply.github.com>
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_CONFIG_DEPENDS:=
