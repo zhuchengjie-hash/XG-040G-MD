@@ -46,8 +46,12 @@ define Package/luci-app-nikki-concord/description
   本包封装上游 Release 预编译 ipk，不改写其内容。
 endef
 
-# 默认 Build/Prepare 会把 ipk（本质是 tar.gz）解到 PKG_BUILD_DIR，
-# 得到 control.tar.gz / data.tar.gz / debian-binary，无需自定义。
+# ipk 本质是 tar.gz（成员: debian-binary/control.tar.gz/data.tar.gz）。
+# 显式解包到 PKG_BUILD_DIR，不依赖默认 unpack 行为。
+define Build/Prepare
+	mkdir -p $(PKG_BUILD_DIR)
+	$(TAR) -C $(PKG_BUILD_DIR) -xzf $(DL_DIR)/$(PKG_SOURCE)
+endef
 
 define Build/Configure
 endef
